@@ -6,15 +6,14 @@ data class RequirementAnnotations(val requirementIds: Set<String>, val problems:
 
 fun requirementsOf(annotations: List<ForRequirement>, location: String): RequirementAnnotations =
     RequirementAnnotations(
-        requirementIds = annotations.mapNotNull(::requirementIdOf).toSet(),
+        requirementIds = annotations.mapNotNull { it.namedIds().singleOrNull() }.toSet(),
         problems = annotations.mapNotNull { problemOf(it, location) },
     )
 
-private fun requirementIdOf(annotation: ForRequirement): String? =
-    listOf(annotation.value, annotation.id).filter { it.isNotEmpty() }.distinct().singleOrNull()
+private fun ForRequirement.namedIds(): List<String> = listOf(value, id).filter { it.isNotEmpty() }.distinct()
 
 private fun problemOf(annotation: ForRequirement, location: String): String? =
-    when (listOf(annotation.value, annotation.id).filter { it.isNotEmpty() }.distinct().size) {
+    when (annotation.namedIds().size) {
         0 -> "@ForRequirement on $location has no requirement ID."
         1 -> null
         else -> "@ForRequirement on $location has two different requirement IDs: " +
