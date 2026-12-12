@@ -46,9 +46,11 @@ It works with **JUnit Jupiter** (JUnit 5 and 6), **TestNG** and **Cucumber**, wi
 
    ```java
    @Test
-   @ForRequirement(id = "#getUsers/200")   // Kotlin: @ForRequirement("#getUsers/200")
+   @ForRequirement("#getUsers/200")
    void listsUsers() { }
    ```
+
+   The same form works in Kotlin. `id` is an alias: `@ForRequirement(id = "#getUsers/200")` still works. An annotation without an ID, or with two different IDs in `value` and `id`, fails the build.
 
    ```gherkin
    @req:#getUsers/200
