@@ -111,4 +111,17 @@ class CsvRequirementsSourceTest {
     fun `a file that is not CSV is an unsupported format`() {
         assertFailsWith<UnsupportedFormat> { CsvRequirementsSource().load("requirements.txt") }
     }
+
+    @Test
+    fun `when the JVM cannot tell the type, a csv suffix in any case selects the CSV source`() {
+        val source = CsvRequirementsSource(mediaTypeOf = { null })
+        assertEquals(setOf("#REQ-1", "#REQ-2"), source.load("requirements.csv"))
+        assertEquals(setOf("#REQ-1"), source.load("upper-case-suffix.CSV"))
+        assertFailsWith<UnsupportedFormat> { source.load("requirements.txt") }
+    }
+
+    @Test
+    fun `a file the JVM detects as text csv is loaded whatever its suffix`() {
+        assertEquals(setOf("#REQ-1"), CsvRequirementsSource(mediaTypeOf = { "text/csv" }).load("requirements.txt"))
+    }
 }

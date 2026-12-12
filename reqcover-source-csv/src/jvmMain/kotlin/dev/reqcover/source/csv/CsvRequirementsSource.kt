@@ -5,9 +5,14 @@ import dev.reqcover.engine.spi.JvmRequirementsSource
 import java.io.InputStream
 import java.net.URLConnection
 
-class CsvRequirementsSource : JvmRequirementsSource {
+class CsvRequirementsSource(
+    private val mediaTypeOf: (String) -> String? = URLConnection::guessContentTypeFromName,
+) : JvmRequirementsSource {
+    private fun isCsv(uri: String): Boolean =
+        mediaTypeOf(uri) == "text/csv" || uri.endsWith(".csv", ignoreCase = true)
+
     override fun load(uri: String): Set<String> {
-        if (URLConnection.guessContentTypeFromName(uri) != "text/csv") throw UnsupportedFormat(uri)
+        if (!isCsv(uri)) throw UnsupportedFormat(uri)
         return try {
             super.load(uri)
         } catch (e: IllegalArgumentException) {
