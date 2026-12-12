@@ -42,6 +42,18 @@ It works with **JUnit Jupiter** (JUnit 5 and 6), **TestNG** and **Cucumber**, wi
 
    An operation without `responses` gives `#operationId`; a response gives `#operationId/status`; each key under `x-requirements` gives `#operationId/status/key`.
 
+   Or keep your requirements in a CSV file (with `reqcover-source-csv`). The file needs a header row with an `ID` column (any case); each non-empty ID becomes a requirement:
+
+   ```csv
+   ID,Title
+   REQ-1,Users can log in
+   REQ-2,"Users can log out, too"
+   ```
+
+   This gives the requirements `#REQ-1` and `#REQ-2`.
+
+   The file is parsed as RFC 4180 CSV. It is picked when the JVM reports the type `text/csv`, or by its `.csv` suffix. Choosing another ID column or a file without a header row is coming soon.
+
    IDs are URI fragments. Characters that are not allowed in a fragment are percent-encoded before IDs are compared, so `#get users/200` and `#get%20users/200` name the same requirement, and reports show the encoded form.
 
 2. **Link your tests.** Annotate a test (or a whole test class) with `@ForRequirement`, or tag a Cucumber scenario with `@req:`:
@@ -133,6 +145,7 @@ Details: [Configuration](https://reqcover.dev/configuration/) and [Troubleshooti
 | `reqcover-engine-testng` | TestNG listener, registers itself |
 | `reqcover-engine-cucumber` | Cucumber plugin (Cucumber 7 and 8) |
 | `reqcover-source-openapi` | Reads requirements from OpenAPI documents |
+| `reqcover-source-csv` | Reads requirements from CSV files |
 | `reqcover-reporter-html`, `reqcover-reporter-xml` | Write the coverage report |
 | `reqcover-core`, `reqcover-engine` | The `@ForRequirement` annotation and the shared engine with its extension points for [sources](https://reqcover.dev/sources/) and [reporters](https://reqcover.dev/reporters/) |
 
