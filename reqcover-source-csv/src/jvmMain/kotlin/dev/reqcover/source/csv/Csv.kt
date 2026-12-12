@@ -16,7 +16,7 @@ private data class CsvState(
             char == ',' -> copy(fields = fields + field, field = "", quoteJustClosed = false)
             char == '\r' -> this
             char == '\n' -> CsvState(records = records + listOf(fields + field))
-            else -> copy(field = field + char, quoteJustClosed = false)
+            else -> copy(field = field + char)
         }
 
     fun end(): List<List<String>> =
