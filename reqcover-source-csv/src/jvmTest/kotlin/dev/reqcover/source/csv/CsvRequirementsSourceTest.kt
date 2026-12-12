@@ -1,6 +1,8 @@
 package dev.reqcover.source.csv
 
+import dev.reqcover.engine.NotFound
 import dev.reqcover.engine.UnsupportedFormat
+import dev.reqcover.engine.loadRequirements
 import dev.reqcover.engine.spi.RequirementsSource
 import java.util.ServiceLoader
 import kotlin.test.Test
@@ -123,5 +125,15 @@ class CsvRequirementsSourceTest {
     @Test
     fun `a file the JVM detects as text csv is loaded whatever its suffix`() {
         assertEquals(setOf("#REQ-1"), CsvRequirementsSource(mediaTypeOf = { "text/csv" }).load("requirements.txt"))
+    }
+
+    @Test
+    fun `a missing CSV file is not found`() {
+        assertFailsWith<NotFound> { CsvRequirementsSource().load("missing.csv") }
+    }
+
+    @Test
+    fun `the engine loads a CSV file through the ServiceLoader`() {
+        assertEquals(setOf("#REQ-1", "#REQ-2"), loadRequirements("requirements.csv"))
     }
 }
