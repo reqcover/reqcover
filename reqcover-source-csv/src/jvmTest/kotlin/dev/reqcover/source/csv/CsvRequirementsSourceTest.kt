@@ -72,4 +72,12 @@ class CsvRequirementsSourceTest {
             requirementsOf("ID\nREQ 1\n100%\na#b\n\u00E4\u20AC\n"),
         )
     }
+
+    @Test
+    fun `two double quotes inside a quoted field are one double quote`() {
+        assertEquals(
+            setOf("#say%20%22hi%22"),
+            requirementsOf("ID\n\"say \"\"hi\"\"\"\n"),
+        )
+    }
 }
