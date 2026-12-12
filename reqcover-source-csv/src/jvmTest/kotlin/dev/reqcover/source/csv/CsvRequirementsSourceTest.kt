@@ -136,4 +136,33 @@ class CsvRequirementsSourceTest {
     fun `the engine loads a CSV file through the ServiceLoader`() {
         assertEquals(setOf("#REQ-1", "#REQ-2"), loadRequirements("requirements.csv"))
     }
+
+    @Test
+    fun `a quoted field stays quoted after two double quotes`() {
+        assertEquals(
+            setOf("#REQ-1"),
+            requirementsOf("Title,ID\n\"say \"\"hi\"\", then go\",REQ-1\n"),
+        )
+    }
+
+    @Test
+    fun `a quoted field may follow another quoted field`() {
+        assertEquals(
+            setOf("#REQ-1"),
+            requirementsOf("Title,ID\n\"Log in, then out\",\"REQ-1\"\n"),
+        )
+    }
+
+    @Test
+    fun `the last record does not need a line break`() {
+        assertEquals(setOf("#REQ-1", "#REQ-2"), requirementsOf("ID\nREQ-1\nREQ-2"))
+    }
+
+    @Test
+    fun `characters allowed in a URI fragment are kept`() {
+        assertEquals(
+            setOf("#a-._~!\$&'()*+,;=:@/?b"),
+            requirementsOf("ID\n\"a-._~!\$&'()*+,;=:@/?b\"\n"),
+        )
+    }
 }
