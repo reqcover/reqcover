@@ -226,6 +226,30 @@ class RequirementsCoverageListenerTest {
     }
 
     @Test
+    fun `id is an alias for the requirement ID`() {
+        assertEquals(setOf("#aliasReq"), verifiedBy(IdAliasCase::class.java).verifiedRequirements())
+    }
+
+    @Test
+    fun `fails when a ForRequirement annotation has no requirement ID or two different ones`() {
+        listOf(NoRequirementIdCase::class.java, TwoRequirementIdsCase::class.java).forEach { testClass ->
+            val failBuildCalled = AtomicBoolean(false)
+
+            executeTests(
+                listener = RequirementsCoverageListener(
+                    requirementsCoverageReporter = { _, _ -> },
+                    failBuild = { failBuildCalled.set(true) },
+                    systemProperty = { null },
+                ),
+                testClasses = arrayOf(testClass),
+                configurationParameters = mapOf("reqCover.requirementsUris" to "requirements-a.yaml"),
+            )
+
+            assertTrue(failBuildCalled.get(), "Expected the build to fail for ${testClass.simpleName}")
+        }
+    }
+
+    @Test
     fun `fails when a configured requirements URI cannot be found`() {
         val failBuildCalled = AtomicBoolean(false)
 
@@ -481,6 +505,30 @@ class RequirementsCoverageListenerTest {
         @Test
         fun fails() {
             throw AssertionError("boom")
+        }
+    }
+
+    @Disabled("Executed via the embedded JUnit launcher in RequirementsCoverageListenerTest")
+    class IdAliasCase {
+        @Test
+        @ForRequirement(id = "#aliasReq")
+        fun passes() {
+        }
+    }
+
+    @Disabled("Executed via the embedded JUnit launcher in RequirementsCoverageListenerTest")
+    class NoRequirementIdCase {
+        @Test
+        @ForRequirement
+        fun passes() {
+        }
+    }
+
+    @Disabled("Executed via the embedded JUnit launcher in RequirementsCoverageListenerTest")
+    class TwoRequirementIdsCase {
+        @Test
+        @ForRequirement(value = "#reqOne", id = "#reqTwo")
+        fun passes() {
         }
     }
 

@@ -7,12 +7,14 @@ import dev.reqcover.engine.CoverageRunLog
 import dev.reqcover.engine.finishCoverageRun
 import dev.reqcover.engine.loadAllRequirements
 import dev.reqcover.engine.report
+import dev.reqcover.engine.requirementsOf
 import org.junit.platform.commons.logging.LoggerFactory
 import org.junit.platform.engine.TestExecutionResult
 import org.junit.platform.engine.support.descriptor.MethodSource
 import org.junit.platform.launcher.TestExecutionListener
 import org.junit.platform.launcher.TestIdentifier
 import org.junit.platform.launcher.TestPlan
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.system.exitProcess
 
 class RequirementsCoverageListener @JvmOverloads constructor(
@@ -22,6 +24,7 @@ class RequirementsCoverageListener @JvmOverloads constructor(
     private val systemProperty: (String) -> String? = System::getProperty,
 ) : TestExecutionListener {
     private val logger = LoggerFactory.getLogger(RequirementsCoverageListener::class.java)
+    private val annotationProblems = ConcurrentLinkedQueue<String>()
 
     private fun configuration(testPlan: TestPlan): ReqCoverConfiguration =
         ReqCoverConfiguration(listOf(systemProperty, { key -> testPlan.configurationParameters.get(key).orElse(null) }))
@@ -63,9 +66,13 @@ This will enable ReqCover to check the requirements coverage against your requir
         if (testIdentifier.isTest && testExecutionResult.status == TestExecutionResult.Status.SUCCESSFUL) {
             val source = testIdentifier.source.orElse(null)
             if (source is MethodSource) {
-                (source.javaMethod.getAnnotationsByType(ForRequirement::class.java) +
-                    source.javaClass.getAnnotationsByType(ForRequirement::class.java))
-                    .forEach { tracker.verified(it.id) }
+                val requirements = requirementsOf(
+                    annotations = (source.javaMethod.getAnnotationsByType(ForRequirement::class.java) +
+                        source.javaClass.getAnnotationsByType(ForRequirement::class.java)).toList(),
+                    location = "${source.className}.${source.methodName}",
+                )
+                requirements.requirementIds.forEach(tracker::verified)
+                annotationProblems.addAll(requirements.problems)
             }
         }
     }
@@ -75,7 +82,7 @@ This will enable ReqCover to check the requirements coverage against your requir
         finishCoverageRun(
             tracker = tracker,
             policy = configuration.coveragePolicy(),
-            configurationProblems = configuration.problems(),
+            configurationProblems = configuration.problems() + annotationProblems.distinct(),
             report = { requirementsCoverageReporter(it, configuration.reportsDirectory()) },
             failBuild = failBuild,
             log = object : CoverageRunLog {

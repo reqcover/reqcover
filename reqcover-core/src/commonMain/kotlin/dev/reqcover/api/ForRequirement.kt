@@ -8,4 +8,4 @@ package dev.reqcover.api
 @Repeatable
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.CLASS)
-annotation class ForRequirement(val id: String)
+annotation class ForRequirement(val value: String = "", val id: String = "")

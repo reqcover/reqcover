@@ -9,6 +9,7 @@ import dev.reqcover.engine.CoverageRunLog
 import dev.reqcover.engine.finishCoverageRun
 import dev.reqcover.engine.loadAllRequirements
 import dev.reqcover.engine.report
+import dev.reqcover.engine.requirementsOf
 import org.testng.IExecutionListener
 import org.testng.ISuite
 import org.testng.ISuiteListener
@@ -29,6 +30,7 @@ class RequirementsCoverageListener @JvmOverloads constructor(
     private val logger = Logger.getLogger(RequirementsCoverageListener::class.java.name)
     private val loadedRequirementsUris = ConcurrentHashMap.newKeySet<String>()
     private val suiteConfigurations = ConcurrentLinkedQueue<ReqCoverConfiguration>()
+    private val annotationProblems = ConcurrentLinkedQueue<String>()
 
     private fun configuration(suite: ISuite): ReqCoverConfiguration =
         ReqCoverConfiguration(listOf(systemProperty, suite::getParameter))
@@ -54,7 +56,12 @@ class RequirementsCoverageListener @JvmOverloads constructor(
             ?.toList()
             .orEmpty()
         val classRequirements = result.testClass.realClass.getAnnotationsByType(ForRequirement::class.java).toList()
-        (methodRequirements + classRequirements).forEach { tracker.verified(it.id) }
+        val requirements = requirementsOf(
+            annotations = methodRequirements + classRequirements,
+            location = "${result.testClass.realClass.name}.${result.method.methodName}",
+        )
+        requirements.requirementIds.forEach(tracker::verified)
+        annotationProblems.addAll(requirements.problems)
     }
 
     override fun onExecutionFinish() {
@@ -73,7 +80,7 @@ This will enable ReqCover to check the requirements coverage against your requir
         finishCoverageRun(
             tracker = tracker,
             policy = CoveragePolicy.strictest(suiteConfigurations.map { it.coveragePolicy() }),
-            configurationProblems = suiteConfigurations.flatMap { it.problems() }.distinct(),
+            configurationProblems = (suiteConfigurations.flatMap { it.problems() } + annotationProblems).distinct(),
             report = { requirementsCoverageReporter(it, reportsDirectory()) },
             failBuild = failBuild,
             log = object : CoverageRunLog {

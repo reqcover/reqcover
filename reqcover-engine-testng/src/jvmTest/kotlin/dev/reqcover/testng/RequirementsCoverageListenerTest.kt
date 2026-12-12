@@ -76,6 +76,38 @@ class RequirementsCoverageListenerTest {
     }
 
     @Test
+    fun `id is an alias for the requirement ID`() {
+        val tracker = RequirementsCoverageTracker()
+
+        executeTests(listener = listener(tracker = tracker), testClasses = arrayOf(IdAliasCase::class.java))
+
+        assertEquals(setOf("#aliasReq"), tracker.verifiedRequirements())
+    }
+
+    @Test
+    fun `fails when a ForRequirement annotation has no requirement ID or two different ones`() {
+        listOf(NoRequirementIdCase::class.java, TwoRequirementIdsCase::class.java).forEach { testClass ->
+            val failBuildCalled = AtomicBoolean(false)
+
+            val errors = capturedMessages(Level.SEVERE) {
+                executeTests(
+                    listener = listener(
+                        failBuild = { failBuildCalled.set(true) },
+                        properties = mapOf("reqCover.requirementsUris" to "requirements-a.yaml"),
+                    ),
+                    testClasses = arrayOf(testClass),
+                )
+            }
+
+            assertTrue(failBuildCalled.get(), "Expected the build to fail for ${testClass.simpleName}")
+            assertTrue(
+                errors.any { it.startsWith("@ForRequirement on ${testClass.name}.passes ") },
+                "Expected an error naming the annotated test, but got: $errors",
+            )
+        }
+    }
+
+    @Test
     fun `warns how to configure requirements when no requirements URIs are configured`() {
         val warnings = capturedWarnings {
             executeTests(
@@ -572,6 +604,27 @@ class RequirementsCoverageListenerTest {
         @org.testng.annotations.Test
         @ForRequirement("#reqOne")
         @ForRequirement("#reqTwo")
+        fun passes() {
+        }
+    }
+
+    class IdAliasCase {
+        @org.testng.annotations.Test
+        @ForRequirement(id = "#aliasReq")
+        fun passes() {
+        }
+    }
+
+    class NoRequirementIdCase {
+        @org.testng.annotations.Test
+        @ForRequirement
+        fun passes() {
+        }
+    }
+
+    class TwoRequirementIdsCase {
+        @org.testng.annotations.Test
+        @ForRequirement(value = "#reqOne", id = "#reqTwo")
         fun passes() {
         }
     }
