@@ -18,6 +18,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.junit.platform.launcher)
             implementation(project(":reqcover-source-openapi"))
+            implementation(project(":reqcover-source-csv"))
             implementation(libs.junit.jupiter.engine)
             implementation(libs.bundles.junit)
         }
