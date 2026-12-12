@@ -80,4 +80,12 @@ class CsvRequirementsSourceTest {
             requirementsOf("ID\n\"say \"\"hi\"\"\"\n"),
         )
     }
+
+    @Test
+    fun `a quoted field may contain line breaks`() {
+        assertEquals(
+            setOf("#REQ-1", "#REQ-2"),
+            requirementsOf("Title,ID\n\"Log in\nand out\",REQ-1\n\"Second\r\nline\",REQ-2\n"),
+        )
+    }
 }
