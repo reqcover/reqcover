@@ -56,4 +56,12 @@ class CsvRequirementsSourceTest {
     fun `a header row without an ID column is an unsupported format`() {
         assertFailsWith<UnsupportedFormat> { CsvRequirementsSource().load("no-id-column.csv") }
     }
+
+    @Test
+    fun `a quoted field may contain commas`() {
+        assertEquals(
+            setOf("#REQ-1"),
+            requirementsOf("Title,ID\n\"Log in, then out\",REQ-1\n"),
+        )
+    }
 }
