@@ -49,6 +49,26 @@ class RequirementsCoverageListenerTest {
     }
 
     @Test
+    fun `combines requirements from an OpenAPI file and a CSV file`() {
+        val tracker = RequirementsCoverageTracker()
+        val failBuildCalled = AtomicBoolean(false)
+
+        executeTests(
+            listener = RequirementsCoverageListener(
+                tracker = tracker,
+                requirementsCoverageReporter = { _, _ -> },
+                failBuild = { failBuildCalled.set(true) },
+                systemProperty = { null },
+            ),
+            testClasses = arrayOf(PassingRequirementCase::class.java),
+            configurationParameters = mapOf("reqCover.requirementsUris" to "requirements-a.yaml, requirements-c.csv"),
+        )
+
+        assertEquals(setOf("#reqOne", "#reqCsv"), tracker.expectedRequirements())
+        assertFalse(failBuildCalled.get())
+    }
+
+    @Test
     fun `a system property takes precedence over the JUnit configuration parameter`() {
         val tracker = RequirementsCoverageTracker()
         val failBuildCalled = AtomicBoolean(false)
