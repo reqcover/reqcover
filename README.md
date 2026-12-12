@@ -107,6 +107,8 @@ reqCover.requirementsUris=requirements.yaml
 reqCover.minimumRequiredCoveragePercent=100
 ```
 
+`reqCover.requirementsUris` takes a comma-separated list, and the files can be of different types, for example `requirements.yaml, requirements.csv`. The requirements of all files are combined.
+
 Run `./gradlew test`. The JUnit listener registers itself; no extension or plugin is needed.
 The reports are written to `build/reports/tests/reqcover/`.
 The full walkthrough is in [Getting started](https://reqcover.dev/getting-started/).
