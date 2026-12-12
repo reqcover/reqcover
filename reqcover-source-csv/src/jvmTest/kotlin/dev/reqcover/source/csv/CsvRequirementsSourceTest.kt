@@ -1,9 +1,11 @@
 package dev.reqcover.source.csv
 
+import dev.reqcover.engine.UnsupportedFormat
 import dev.reqcover.engine.spi.RequirementsSource
 import java.util.ServiceLoader
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class CsvRequirementsSourceTest {
@@ -48,5 +50,10 @@ class CsvRequirementsSourceTest {
             setOf("#REQ-1"),
             requirementsOf("Title,ID\nLogin,REQ-1\nNo ID,\nBlank ID,   \nShort row\n\n"),
         )
+    }
+
+    @Test
+    fun `a header row without an ID column is an unsupported format`() {
+        assertFailsWith<UnsupportedFormat> { CsvRequirementsSource().load("no-id-column.csv") }
     }
 }
