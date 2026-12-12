@@ -101,4 +101,14 @@ class CsvRequirementsSourceTest {
     fun `a byte order mark at the start of the file is ignored`() {
         assertEquals(setOf("#REQ-1"), requirementsOf("\uFEFFID\nREQ-1\n"))
     }
+
+    @Test
+    fun `a CSV file on the classpath is loaded by its URI`() {
+        assertEquals(setOf("#REQ-1", "#REQ-2"), CsvRequirementsSource().load("requirements.csv"))
+    }
+
+    @Test
+    fun `a file that is not CSV is an unsupported format`() {
+        assertFailsWith<UnsupportedFormat> { CsvRequirementsSource().load("requirements.txt") }
+    }
 }
