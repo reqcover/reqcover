@@ -23,4 +23,12 @@ class CsvRequirementsSourceTest {
             requirementsOf("ID,Title\nREQ-1,Login\nREQ-2,Logout\n"),
         )
     }
+
+    @Test
+    fun `the ID column is found by its header in any position and any case`() {
+        assertEquals(
+            setOf("#REQ-1"),
+            requirementsOf("Title,Id\nLogin,REQ-1\n"),
+        )
+    }
 }
