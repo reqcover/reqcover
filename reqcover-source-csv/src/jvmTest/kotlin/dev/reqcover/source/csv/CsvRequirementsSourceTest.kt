@@ -3,12 +3,24 @@ package dev.reqcover.source.csv
 import dev.reqcover.engine.spi.RequirementsSource
 import java.util.ServiceLoader
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CsvRequirementsSourceTest {
+    private fun requirementsOf(csv: String): Set<String> =
+        CsvRequirementsSource().load(csv.byteInputStream())
+
     @Test
     fun `ServiceLoader finds CsvRequirementsSource`() {
         val implementations = ServiceLoader.load(RequirementsSource::class.java).toList()
         assertTrue(implementations.any { it::class == CsvRequirementsSource::class })
+    }
+
+    @Test
+    fun `each row's ID becomes a requirement as a URI fragment`() {
+        assertEquals(
+            setOf("#REQ-1", "#REQ-2"),
+            requirementsOf("ID,Title\nREQ-1,Login\nREQ-2,Logout\n"),
+        )
     }
 }
