@@ -96,4 +96,9 @@ class CsvRequirementsSourceTest {
             requirementsOf("Title,ID\r\nLogin,REQ-1\r\nLogout,\"REQ-2\"\r\n"),
         )
     }
+
+    @Test
+    fun `a byte order mark at the start of the file is ignored`() {
+        assertEquals(setOf("#REQ-1"), requirementsOf("\uFEFFID\nREQ-1\n"))
+    }
 }
