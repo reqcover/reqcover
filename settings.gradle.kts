@@ -29,5 +29,6 @@ include(
     "reqcover-engine-testng",
     "reqcover-reporter-html",
     "reqcover-reporter-xml",
+    "reqcover-source-csv",
     "reqcover-source-openapi",
 )
