@@ -235,18 +235,37 @@ class RequirementsCoverageListenerTest {
         listOf(NoRequirementIdCase::class.java, TwoRequirementIdsCase::class.java).forEach { testClass ->
             val failBuildCalled = AtomicBoolean(false)
 
-            executeTests(
-                listener = RequirementsCoverageListener(
-                    requirementsCoverageReporter = { _, _ -> },
-                    failBuild = { failBuildCalled.set(true) },
-                    systemProperty = { null },
-                ),
-                testClasses = arrayOf(testClass),
-                configurationParameters = mapOf("reqCover.requirementsUris" to "requirements-a.yaml"),
-            )
+            val errors = capturedMessages(Level.SEVERE) {
+                executeTests(
+                    listener = RequirementsCoverageListener(
+                        requirementsCoverageReporter = { _, _ -> },
+                        failBuild = { failBuildCalled.set(true) },
+                        systemProperty = { null },
+                    ),
+                    testClasses = arrayOf(testClass),
+                    configurationParameters = mapOf("reqCover.requirementsUris" to "requirements-a.yaml"),
+                )
+            }
 
             assertTrue(failBuildCalled.get(), "Expected the build to fail for ${testClass.simpleName}")
+            assertTrue(
+                errors.any { it.startsWith("@ForRequirement on ${testClass.name}.passes ") },
+                "Expected an error naming the annotated test, but got: $errors",
+            )
         }
+    }
+
+    @Test
+    fun `reports a ForRequirement annotation without a requirement ID once for all runs of a test`() {
+        val errors = capturedMessages(Level.SEVERE) {
+            executeTests(
+                listener = RequirementsCoverageListener(requirementsCoverageReporter = { _, _ -> }, failBuild = {}, systemProperty = { null }),
+                testClasses = arrayOf(NoRequirementIdParameterizedCase::class.java),
+                configurationParameters = mapOf("reqCover.requirementsUris" to "requirements-a.yaml"),
+            )
+        }
+
+        assertEquals(1, errors.count { it.startsWith("@ForRequirement on ") }, "Expected one error, but got: $errors")
     }
 
     @Test
@@ -374,7 +393,9 @@ class RequirementsCoverageListenerTest {
         return tracker
     }
 
-    private fun capturedWarnings(action: () -> Unit): List<String> {
+    private fun capturedWarnings(action: () -> Unit): List<String> = capturedMessages(Level.WARNING, action)
+
+    private fun capturedMessages(level: Level, action: () -> Unit): List<String> {
         val logger = Logger.getLogger(RequirementsCoverageListener::class.java.name)
         val records = mutableListOf<LogRecord>()
         val handler = object : Handler() {
@@ -392,7 +413,7 @@ class RequirementsCoverageListenerTest {
         } finally {
             logger.removeHandler(handler)
         }
-        return records.filter { it.level == Level.WARNING }.map { it.message }
+        return records.filter { it.level == level }.map { it.message }
     }
 
     private fun executeTests(
@@ -521,6 +542,15 @@ class RequirementsCoverageListenerTest {
         @Test
         @ForRequirement
         fun passes() {
+        }
+    }
+
+    @Disabled("Executed via the embedded JUnit launcher in RequirementsCoverageListenerTest")
+    class NoRequirementIdParameterizedCase {
+        @ParameterizedTest
+        @ValueSource(ints = [1, 2])
+        @ForRequirement
+        fun passes(i: Int) {
         }
     }
 

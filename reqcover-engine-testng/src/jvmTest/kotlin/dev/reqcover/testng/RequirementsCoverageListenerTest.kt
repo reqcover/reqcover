@@ -108,6 +108,18 @@ class RequirementsCoverageListenerTest {
     }
 
     @Test
+    fun `reports a ForRequirement annotation without a requirement ID once for all runs of a test`() {
+        val errors = capturedMessages(Level.SEVERE) {
+            executeTests(
+                listener = listener(properties = mapOf("reqCover.requirementsUris" to "requirements-a.yaml")),
+                testClasses = arrayOf(NoRequirementIdDataProviderCase::class.java),
+            )
+        }
+
+        assertEquals(1, errors.count { it.startsWith("@ForRequirement on ") }, "Expected one error, but got: $errors")
+    }
+
+    @Test
     fun `warns how to configure requirements when no requirements URIs are configured`() {
         val warnings = capturedWarnings {
             executeTests(
@@ -619,6 +631,16 @@ class RequirementsCoverageListenerTest {
         @org.testng.annotations.Test
         @ForRequirement
         fun passes() {
+        }
+    }
+
+    class NoRequirementIdDataProviderCase {
+        @org.testng.annotations.DataProvider
+        fun numbers(): Array<Array<Any>> = arrayOf(arrayOf(1), arrayOf(2))
+
+        @org.testng.annotations.Test(dataProvider = "numbers")
+        @ForRequirement
+        fun passes(i: Int) {
         }
     }
 
