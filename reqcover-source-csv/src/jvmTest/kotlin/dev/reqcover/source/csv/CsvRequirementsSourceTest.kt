@@ -88,4 +88,12 @@ class CsvRequirementsSourceTest {
             requirementsOf("Title,ID\n\"Log in\nand out\",REQ-1\n\"Second\r\nline\",REQ-2\n"),
         )
     }
+
+    @Test
+    fun `records may end with CRLF`() {
+        assertEquals(
+            setOf("#REQ-1", "#REQ-2"),
+            requirementsOf("Title,ID\r\nLogin,REQ-1\r\nLogout,\"REQ-2\"\r\n"),
+        )
+    }
 }

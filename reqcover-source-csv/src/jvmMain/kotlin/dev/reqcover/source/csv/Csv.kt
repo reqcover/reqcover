@@ -14,6 +14,7 @@ private data class CsvState(
             char == '"' -> copy(quoted = true)
             quoted -> copy(field = field + char)
             char == ',' -> copy(fields = fields + field, field = "", quoteJustClosed = false)
+            char == '\r' -> this
             char == '\n' -> CsvState(records = records + listOf(fields + field))
             else -> copy(field = field + char, quoteJustClosed = false)
         }
