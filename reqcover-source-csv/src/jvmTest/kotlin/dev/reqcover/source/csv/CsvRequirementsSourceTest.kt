@@ -31,4 +31,12 @@ class CsvRequirementsSourceTest {
             requirementsOf("Title,Id\nLogin,REQ-1\n"),
         )
     }
+
+    @Test
+    fun `rows without an ID are skipped`() {
+        assertEquals(
+            setOf("#REQ-1"),
+            requirementsOf("Title,ID\nLogin,REQ-1\nNo ID,\nBlank ID,   \nShort row\n\n"),
+        )
+    }
 }
