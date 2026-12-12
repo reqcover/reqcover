@@ -33,6 +33,16 @@ class CsvRequirementsSourceTest {
     }
 
     @Test
+    fun `an empty file has no requirements`() {
+        assertEquals(emptySet(), requirementsOf(""))
+    }
+
+    @Test
+    fun `a file with only a header row has no requirements`() {
+        assertEquals(emptySet(), requirementsOf("ID,Title\n"))
+    }
+
+    @Test
     fun `rows without an ID are skipped`() {
         assertEquals(
             setOf("#REQ-1"),
