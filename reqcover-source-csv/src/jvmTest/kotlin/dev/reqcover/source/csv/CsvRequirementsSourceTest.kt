@@ -64,4 +64,12 @@ class CsvRequirementsSourceTest {
             requirementsOf("Title,ID\n\"Log in, then out\",REQ-1\n"),
         )
     }
+
+    @Test
+    fun `characters not allowed in a URI fragment are percent-encoded as UTF-8`() {
+        assertEquals(
+            setOf("#REQ%201", "#100%25", "#a%23b", "#%C3%A4%E2%82%AC"),
+            requirementsOf("ID\nREQ 1\n100%\na#b\n\u00E4\u20AC\n"),
+        )
+    }
 }
