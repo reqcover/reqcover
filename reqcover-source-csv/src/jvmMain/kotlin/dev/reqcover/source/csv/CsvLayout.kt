@@ -1,12 +1,14 @@
 package dev.reqcover.source.csv
 
+import java.net.URLDecoder
+
 private val SETTINGS = setOf("header", "idColumn")
 
 internal data class CsvLayout(val header: Boolean = true, val idColumn: String? = null) {
     companion object {
         fun of(query: String): CsvLayout {
             val settings = query.split('&').filter(String::isNotEmpty)
-                .associate { it.substringBefore('=') to it.substringAfter('=', "") }
+                .associate { percentDecode(it.substringBefore('=')) to percentDecode(it.substringAfter('=', "")) }
             settings.keys.firstOrNull { it !in SETTINGS }?.let { unknown ->
                 throw IllegalArgumentException("Unknown setting '$unknown': expected header or idColumn.")
             }
@@ -17,6 +19,9 @@ internal data class CsvLayout(val header: Boolean = true, val idColumn: String? 
             }
             return CsvLayout(header = header, idColumn = idColumn)
         }
+
+        private fun percentDecode(text: String): String =
+            URLDecoder.decode(text.replace("+", "%2B"), Charsets.UTF_8)
 
         private fun headerOf(value: String?): Boolean =
             when (value) {

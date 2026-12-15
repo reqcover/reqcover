@@ -212,4 +212,9 @@ class CsvRequirementsSourceTest {
             assertEquals(message, error.cause?.message, uri)
         }
     }
+
+    @Test
+    fun `setting values are percent-decoded`() {
+        assertEquals(setOf("#REQ-1"), CsvRequirementsSource().load("spaced-column.csv?idColumn=Requirement%20Key"))
+    }
 }
