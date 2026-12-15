@@ -5,6 +5,19 @@ import java.net.URLDecoder
 private val SETTINGS = setOf("header", "idColumn")
 
 internal data class CsvLayout(val header: Boolean = true, val idColumn: String? = null) {
+    fun idsOf(rows: List<List<String>>): List<String> {
+        val first = rows.firstOrNull() ?: return emptyList()
+        val column = if (header) namedColumnIn(first) else (idColumn?.toInt() ?: 1) - 1
+        val records = if (header) rows.drop(1) else rows
+        return records.mapNotNull { it.getOrNull(column)?.trim()?.takeUnless(String::isEmpty) }
+    }
+
+    private fun namedColumnIn(headerRow: List<String>): Int {
+        val name = idColumn ?: "ID"
+        return headerRow.indexOfFirst { it.trim().equals(name, ignoreCase = true) }
+            .also { require(it >= 0) { "No $name column in the header row." } }
+    }
+
     companion object {
         fun of(query: String): CsvLayout {
             val settings = query.split('&').filter(String::isNotEmpty)
