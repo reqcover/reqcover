@@ -1,6 +1,7 @@
 package dev.reqcover.source.csv
 
 import dev.reqcover.engine.UnsupportedFormat
+import dev.reqcover.engine.normalizeRequirementId
 import dev.reqcover.engine.spi.JvmRequirementsSource
 import java.io.InputStream
 import java.net.URLConnection
@@ -25,6 +26,6 @@ class CsvRequirementsSource(
         val header = rows.firstOrNull() ?: return emptySet()
         val idColumn = header.indexOfFirst { it.equals("ID", ignoreCase = true) }
         require(idColumn >= 0) { "No ID column in the header row." }
-        return rows.drop(1).mapNotNull { it.getOrNull(idColumn)?.takeUnless(String::isBlank) }.map(::toUriFragment).toSet()
+        return rows.drop(1).mapNotNull { it.getOrNull(idColumn)?.takeUnless(String::isBlank) }.map { normalizeRequirementId("#$it") }.toSet()
     }
 }
