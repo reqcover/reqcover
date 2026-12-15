@@ -26,6 +26,6 @@ class CsvRequirementsSource(
         val header = rows.firstOrNull() ?: return emptySet()
         val idColumn = header.indexOfFirst { it.equals("ID", ignoreCase = true) }
         require(idColumn >= 0) { "No ID column in the header row." }
-        return rows.drop(1).mapNotNull { it.getOrNull(idColumn)?.takeUnless(String::isBlank) }.map { normalizeRequirementId("#$it") }.toSet()
+        return rows.drop(1).mapNotNull { it.getOrNull(idColumn)?.trim()?.takeUnless(String::isEmpty) }.map { normalizeRequirementId("#$it") }.toSet()
     }
 }

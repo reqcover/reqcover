@@ -165,4 +165,12 @@ class CsvRequirementsSourceTest {
             requirementsOf("ID\n\"a-._~!\$&'()*+,;=:@/?b\"\n"),
         )
     }
+
+    @Test
+    fun `spaces around an ID are trimmed`() {
+        assertEquals(
+            setOf("#REQ-1", "#REQ%202"),
+            requirementsOf("ID\n  REQ-1 \n\" REQ 2\t\"\n"),
+        )
+    }
 }
