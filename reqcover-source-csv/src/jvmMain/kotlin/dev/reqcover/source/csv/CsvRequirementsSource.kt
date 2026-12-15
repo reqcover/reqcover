@@ -13,9 +13,10 @@ class CsvRequirementsSource(
         mediaTypeOf(uri) == "text/csv" || uri.endsWith(".csv", ignoreCase = true)
 
     override fun load(uri: String): Set<String> {
-        if (!isCsv(uri)) throw UnsupportedFormat(uri)
+        val path = uri.substringBefore('?')
+        if (!isCsv(path)) throw UnsupportedFormat(uri)
         return try {
-            super.load(uri)
+            super.load(path)
         } catch (e: IllegalArgumentException) {
             throw UnsupportedFormat(uri, e)
         }

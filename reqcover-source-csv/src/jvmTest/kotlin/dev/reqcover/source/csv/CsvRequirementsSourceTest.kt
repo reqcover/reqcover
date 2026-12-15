@@ -178,4 +178,9 @@ class CsvRequirementsSourceTest {
     fun `spaces around the ID header are ignored`() {
         assertEquals(setOf("#REQ-1"), requirementsOf("Title, Id \nLogin,REQ-1\n"))
     }
+
+    @Test
+    fun `settings in the query of the URI do not change which file is loaded`() {
+        assertEquals(setOf("#REQ-1", "#REQ-2"), CsvRequirementsSource().load("requirements.csv?header=present"))
+    }
 }
