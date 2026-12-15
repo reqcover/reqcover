@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package dev.reqcover.api
 
 import kotlin.test.Test
