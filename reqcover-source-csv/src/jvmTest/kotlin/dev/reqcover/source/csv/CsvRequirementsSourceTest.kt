@@ -217,4 +217,9 @@ class CsvRequirementsSourceTest {
     fun `setting values are percent-decoded`() {
         assertEquals(setOf("#REQ-1"), CsvRequirementsSource().load("spaced-column.csv?idColumn=Requirement%20Key"))
     }
+
+    @Test
+    fun `a plus sign in a setting value is a plus sign, not a space`() {
+        assertEquals(setOf("#REQ-1"), CsvRequirementsSource().load("plus-column.csv?idColumn=A+B"))
+    }
 }
