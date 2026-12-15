@@ -42,7 +42,7 @@ It works with **JUnit Jupiter** (JUnit 5 and 6), **TestNG** and **Cucumber**, wi
 
    An operation without `responses` gives `#operationId`; a response gives `#operationId/status`; each key under `x-requirements` gives `#operationId/status/key`.
 
-   Or keep your requirements in a CSV file (with `reqcover-source-csv`). The file needs a header row with an `ID` column (any case); each non-empty ID becomes a requirement:
+   Or keep your requirements in a CSV file (with `reqcover-source-csv`). By default the file has a header row with an `ID` column (any case); each non-empty ID becomes a requirement, without spaces around it:
 
    ```csv
    ID,Title
@@ -52,7 +52,14 @@ It works with **JUnit Jupiter** (JUnit 5 and 6), **TestNG** and **Cucumber**, wi
 
    This gives the requirements `#REQ-1` and `#REQ-2`.
 
-   The file is parsed as RFC 4180 CSV. It is picked when the JVM reports the type `text/csv`, or by its `.csv` suffix. Choosing another ID column or a file without a header row is coming soon.
+   The file is parsed as RFC 4180 CSV. It is picked when the JVM reports the type `text/csv`, or by its `.csv` suffix. Settings go into the query of its URI:
+
+   | Setting | Values | Default |
+   |---|---|---|
+   | `header` | `present` or `absent` (the `text/csv` parameter from RFC 4180) | `present` |
+   | `idColumn` | With a header row: the column name (any case). Without: the column number, starting at 1 | `ID`, or `1` without a header row |
+
+   For example `reqCover.requirementsUris=requirements.csv?header=absent&idColumn=2`. Unknown settings and invalid values fail the build. Percent-encode special characters in values, for example `idColumn=Requirement%20Key`, and a comma as `%2C`, because commas separate the URIs.
 
    IDs are URI fragments. Characters that are not allowed in a fragment are percent-encoded before IDs are compared, so `#get users/200` and `#get%20users/200` name the same requirement, and reports show the encoded form.
 
