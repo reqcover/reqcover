@@ -173,4 +173,9 @@ class CsvRequirementsSourceTest {
             requirementsOf("ID\n  REQ-1 \n\" REQ 2\t\"\n"),
         )
     }
+
+    @Test
+    fun `spaces around the ID header are ignored`() {
+        assertEquals(setOf("#REQ-1"), requirementsOf("Title, Id \nLogin,REQ-1\n"))
+    }
 }
