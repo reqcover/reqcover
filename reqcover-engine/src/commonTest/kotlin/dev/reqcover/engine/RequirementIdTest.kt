@@ -19,6 +19,11 @@ class RequirementIdTest {
     }
 
     @Test
+    fun `a control character is encoded with two hex digits`() {
+        assertEquals("#a%09b", normalizeRequirementId("#a\tb"))
+    }
+
+    @Test
     fun `non-ASCII characters are percent-encoded as UTF-8`() {
         assertEquals("#Gr%C3%B6%C3%9Fe", normalizeRequirementId("#Größe"))
         assertEquals("#%F0%9F%98%80", normalizeRequirementId("#\uD83D\uDE00"))
