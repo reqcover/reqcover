@@ -188,4 +188,9 @@ class CsvRequirementsSourceTest {
     fun `without a header row the ID is taken from the first column`() {
         assertEquals(setOf("#REQ-1", "#REQ-2"), CsvRequirementsSource().load("no-header.csv?header=absent"))
     }
+
+    @Test
+    fun `without a header row idColumn is a column number starting at 1`() {
+        assertEquals(setOf("#Login", "#Logout"), CsvRequirementsSource().load("no-header.csv?header=absent&idColumn=2"))
+    }
 }

@@ -33,7 +33,7 @@ class CsvRequirementsSource(
     private fun requirementsOf(inputStream: InputStream, layout: CsvLayout): Set<String> {
         val rows = parseCsv(inputStream.bufferedReader().readText().removePrefix("\uFEFF"))
         val header = rows.firstOrNull() ?: return emptySet()
-        val idColumn = if (layout.header) header.indexOfFirst { it.trim().equals("ID", ignoreCase = true) } else 0
+        val idColumn = if (layout.header) header.indexOfFirst { it.trim().equals("ID", ignoreCase = true) } else (layout.idColumn?.toInt() ?: 1) - 1
         require(idColumn >= 0) { "No ID column in the header row." }
         val records = if (layout.header) rows.drop(1) else rows
         return records.mapNotNull { it.getOrNull(idColumn)?.trim()?.takeUnless(String::isEmpty) }.map { normalizeRequirementId("#$it") }.toSet()
