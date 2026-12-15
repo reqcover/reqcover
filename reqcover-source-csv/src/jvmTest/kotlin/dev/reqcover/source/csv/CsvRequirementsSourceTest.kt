@@ -55,8 +55,9 @@ class CsvRequirementsSourceTest {
     }
 
     @Test
-    fun `a header row without an ID column is an unsupported format`() {
-        assertFailsWith<UnsupportedFormat> { CsvRequirementsSource().load("no-id-column.csv") }
+    fun `a header row without an ID column is an error that names the column`() {
+        val error = assertFailsWith<IllegalArgumentException> { CsvRequirementsSource().load("no-id-column.csv") }
+        assertEquals("No ID column in the header row.", error.message)
     }
 
     @Test
@@ -200,7 +201,7 @@ class CsvRequirementsSourceTest {
     }
 
     @Test
-    fun `invalid settings are an unsupported format that names the problem`() {
+    fun `invalid settings are an error that names the problem`() {
         mapOf(
             "requirements.csv?header=maybe" to "Invalid value 'maybe' for header: expected present or absent.",
             "requirements.csv?idColum=ID" to "Unknown setting 'idColum': expected header or idColumn.",
@@ -208,8 +209,8 @@ class CsvRequirementsSourceTest {
             "no-header.csv?header=absent&idColumn=0" to "Invalid value '0' for idColumn: expected a column number from 1 when header=absent.",
             "key-column.csv?idColumn=Name" to "No Name column in the header row.",
         ).forEach { (uri, message) ->
-            val error = assertFailsWith<UnsupportedFormat>(uri) { CsvRequirementsSource().load(uri) }
-            assertEquals(message, error.cause?.message, uri)
+            val error = assertFailsWith<IllegalArgumentException>(uri) { CsvRequirementsSource().load(uri) }
+            assertEquals(message, error.message, uri)
         }
     }
 

@@ -20,12 +20,8 @@ class CsvRequirementsSource(
     override fun load(uri: String): Set<String> {
         val path = uri.substringBefore('?')
         if (!isCsv(path)) throw UnsupportedFormat(uri)
-        return try {
-            val layout = CsvLayout.of(uri.substringAfter('?', ""))
-            resourcesAt(path).flatMap { url -> url.openStream().use { requirementsOf(it, layout) } }.toSet()
-        } catch (e: IllegalArgumentException) {
-            throw UnsupportedFormat(uri, e)
-        }
+        val layout = CsvLayout.of(uri.substringAfter('?', ""))
+        return resourcesAt(path).flatMap { url -> url.openStream().use { requirementsOf(it, layout) } }.toSet()
     }
 
     override fun load(inputStream: InputStream): Set<String> = requirementsOf(inputStream, CsvLayout())

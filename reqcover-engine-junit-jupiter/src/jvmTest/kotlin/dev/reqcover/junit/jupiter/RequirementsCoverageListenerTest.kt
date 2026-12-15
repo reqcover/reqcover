@@ -326,6 +326,31 @@ class RequirementsCoverageListenerTest {
     }
 
     @Test
+    fun `an invalid CSV file fails the build with the reason in the log`() {
+        mapOf(
+            "requirements-c.csv?idColum=ID" to "Unknown setting 'idColum': expected header or idColumn.",
+            "requirements-c.csv?idColumn=Key" to "No Key column in the header row.",
+        ).forEach { (uri, reason) ->
+            val failBuildCalled = AtomicBoolean(false)
+
+            val errors = capturedMessages(Level.SEVERE) {
+                executeTests(
+                    listener = RequirementsCoverageListener(
+                        requirementsCoverageReporter = { _, _ -> },
+                        failBuild = { failBuildCalled.set(true) },
+                        systemProperty = { null },
+                    ),
+                    testClasses = arrayOf(PassingRequirementCase::class.java),
+                    configurationParameters = mapOf("reqCover.requirementsUris" to uri),
+                )
+            }
+
+            assertTrue(failBuildCalled.get(), "Expected the build to fail for $uri")
+            assertTrue(errors.any { it.contains(reason) }, "Expected an error containing '$reason' for $uri, but got: $errors")
+        }
+    }
+
+    @Test
     fun `warns how to configure requirements when the requirements URIs value is empty`() {
         listOf("", " , ").forEach { emptyValue ->
             val warnings = capturedWarnings {
