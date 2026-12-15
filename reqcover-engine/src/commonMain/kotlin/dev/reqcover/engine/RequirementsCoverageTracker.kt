@@ -10,20 +10,20 @@ class RequirementsCoverageTracker {
     private val verifiedRequirements = AtomicReference(emptySet<String>())
 
     fun expect(requirementId: String) {
-        expectedRequirements.update { it + requirementId }
+        expectedRequirements.update { it + normalizeRequirementId(requirementId) }
     }
 
     fun expectAll(requirementIds: Collection<String>) {
-        expectedRequirements.update { it + requirementIds }
+        expectedRequirements.update { it + requirementIds.map(::normalizeRequirementId) }
     }
 
-    fun isExpected(requirementId: String): Boolean = requirementId in expectedRequirements.load()
+    fun isExpected(requirementId: String): Boolean = normalizeRequirementId(requirementId) in expectedRequirements.load()
 
     fun verified(requirementId: String) {
-        verifiedRequirements.update { it + requirementId }
+        verifiedRequirements.update { it + normalizeRequirementId(requirementId) }
     }
 
-    fun isVerified(requirementId: String): Boolean = requirementId in verifiedRequirements.load()
+    fun isVerified(requirementId: String): Boolean = normalizeRequirementId(requirementId) in verifiedRequirements.load()
 
     fun expectedRequirements(): Set<String> = expectedRequirements.load()
 

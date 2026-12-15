@@ -62,4 +62,24 @@ class RequirementsCoverageTrackerTest {
         assertEquals(setOf("req-1"), expected)
         assertEquals(setOf("req-1"), verified)
     }
+
+    @Test
+    fun `a test naming an ID with a space covers the percent-encoded requirement`() {
+        val tracker = RequirementsCoverageTracker()
+        tracker.expectAll(listOf("#get%20users/200"))
+        tracker.verified("#get users/200")
+
+        assertEquals(setOf("#get%20users/200"), tracker.coveredRequirements())
+    }
+
+    @Test
+    fun `a percent-encoded test ID covers a requirement loaded with a space`() {
+        val tracker = RequirementsCoverageTracker()
+        tracker.expect("#get users/200")
+        tracker.verified("#get%20users/200")
+
+        assertEquals(setOf("#get%20users/200"), tracker.coveredRequirements())
+        assertTrue(tracker.isExpected("#get users/200"))
+        assertTrue(tracker.isVerified("#get users/200"))
+    }
 }
