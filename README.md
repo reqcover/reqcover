@@ -42,6 +42,8 @@ It works with **JUnit Jupiter** (JUnit 5 and 6), **TestNG** and **Cucumber**, wi
 
    An operation without `responses` gives `#operationId`; a response gives `#operationId/status`; each key under `x-requirements` gives `#operationId/status/key`.
 
+   IDs are URI fragments. Characters that are not allowed in a fragment are percent-encoded before IDs are compared, so `#get users/200` and `#get%20users/200` name the same requirement, and reports show the encoded form.
+
 2. **Link your tests.** Annotate a test (or a whole test class) with `@ForRequirement`, or tag a Cucumber scenario with `@req:`:
 
    ```java
