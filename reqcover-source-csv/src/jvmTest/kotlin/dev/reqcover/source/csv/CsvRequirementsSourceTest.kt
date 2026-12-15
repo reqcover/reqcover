@@ -183,4 +183,9 @@ class CsvRequirementsSourceTest {
     fun `settings in the query of the URI do not change which file is loaded`() {
         assertEquals(setOf("#REQ-1", "#REQ-2"), CsvRequirementsSource().load("requirements.csv?header=present"))
     }
+
+    @Test
+    fun `without a header row the ID is taken from the first column`() {
+        assertEquals(setOf("#REQ-1", "#REQ-2"), CsvRequirementsSource().load("no-header.csv?header=absent"))
+    }
 }
